@@ -719,7 +719,7 @@ async function zapiszWynik(m,ryby){
 /* ---------- stan gry ---------- */
 let stan='menu',czas=0,predk=14,dyst=0,zebrane=0,zycia=3,niet=0,wstrzas=0,upadekT=0,best=0;
 let kx=0,ky=9,vx=0,vy=0,tx=0,ty=9;
-const keys={};
+const keys={};let khT=0,kvT=0,khS=0,kvS=0;
 try{best=+localStorage.getItem('kot-dolina-rekord')||0;}catch(e){}
 const LAPA='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.2" ry="4.4"/><ellipse cx="5.4" cy="10.4" rx="2.1" ry="2.6"/><ellipse cx="9.5" cy="6.4" rx="2.1" ry="2.7"/><ellipse cx="14.5" cy="6.4" rx="2.1" ry="2.7"/><ellipse cx="18.6" cy="10.4" rx="2.1" ry="2.6"/></svg>';
 const rybkiTxt=n=>n===1?'1 rybka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?n+' rybki':n+' rybek';
@@ -927,7 +927,9 @@ function krok(dt){
   dyst+=d*.5;
   while(zOst-odstep()>=SPAWN_Z){zOst-=odstep();rzad(zOst);}
   const kh=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),kv=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
-  if(kh||kv){tx=clamp(kx+kh*12,-XM,XM);ty=clamp(ky+kv*10,YMIN,YMAX);}
+  /* klawisze: cel przesuwa się płynnie, przyspiesza przy przytrzymaniu, puszczenie = miękkie wyhamowanie */
+  if(kh){if(khS!==kh){khT=0;tx=kx;}khT+=dt;tx=clamp(tx+kh*(8+14*Math.min(1,khT/.45))*dt,-XM,XM);}else khT=0;khS=kh;
+  if(kv){if(kvS!==kv){kvT=0;ty=ky;}kvT+=dt;ty=clamp(ty+kv*(7+11*Math.min(1,kvT/.45))*dt,YMIN,YMAX);}else kvT=0;kvS=kv;
   const nvx=clamp((tx-kx)*7,-34,34),nvy=clamp((ty-ky)*7,-28,28);
   vx+=(nvx-vx)*Math.min(1,dt*9);vy+=(nvy-vy)*Math.min(1,dt*9);
   kx=clamp(kx+vx*dt,-XM,XM);ky=clamp(ky+vy*dt,YMIN,YMAX);
