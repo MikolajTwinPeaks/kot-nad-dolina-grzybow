@@ -645,9 +645,9 @@ function miau(m,t,dur,v,smutne){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  g.connect(M.glos);g.connect(M.pogl);o.start(t);o.stop(t+dur+.05);
 }
-/* playlista (Suno), gra po kolei niezależnie od wydarzeń w grze; start od losowego utworu */
+/* playlista (Suno), gra po kolei niezależnie od wydarzeń w grze; zawsze zaczyna Little Ginger Ghost */
 const PLAYLISTA=['muzyka/little-ginger-ghost.mp3','muzyka/nine-lives-no-rewind.mp3'];
-let utwor=Math.floor(Math.random()*PLAYLISTA.length);
+let utwor=0;
 const piosenka=new Audio(PLAYLISTA[utwor]);piosenka.preload='auto';
 piosenka.addEventListener('ended',()=>{utwor=(utwor+1)%PLAYLISTA.length;piosenka.src=PLAYLISTA[utwor];if(!document.hidden)piosenka.play().catch(()=>{});});
 let przycisz=1;
