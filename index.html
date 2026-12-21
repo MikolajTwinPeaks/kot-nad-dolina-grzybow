@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kot nad Doliną Grzybów</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Zręcznościowa gra 3D, w której puszysty rudy kot ze skrzydłami leci przez bajkowy kanion o zachodzie słońca. Gracz prowadzi go myszką, palcem albo strzałkami, omija olbrzymie grzyby, skalne słupy, drzewa, wiszące mosty i skalne bramy oraz zbiera złote rybki. W tle gra rozmarzona piosenka indie pop o rudym kocie. Ciepła mgła, fioletowo-pomarańczowe niebo, styl low-poly, gra typu endless flyer.">
+<meta name="claude:search" content="Zręcznościowa gra 3D, w której puszysty rudy kot ze skrzydłami leci przez bajkowy kanion o zachodzie słońca. Gracz prowadzi go myszką, palcem albo strzałkami, omija olbrzymie grzyby, skalne słupy, drzewa, wiszące mosty i skalne bramy oraz zbiera złote rybki. W tle gra playlista piosenek o rudym kocie: rozmarzony indie pop i szybki rap. Ciepła mgła, fioletowo-pomarańczowe niebo, styl low-poly, gra typu endless flyer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -645,8 +645,11 @@ function miau(m,t,dur,v,smutne){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  g.connect(M.glos);g.connect(M.pogl);o.start(t);o.stop(t+dur+.05);
 }
-/* piosenka „Little Ginger Ghost” (Suno), stałe tempo niezależne od prędkości lotu */
-const piosenka=new Audio('muzyka/little-ginger-ghost.mp3');piosenka.loop=true;piosenka.preload='auto';
+/* playlista (Suno), gra po kolei niezależnie od wydarzeń w grze; start od losowego utworu */
+const PLAYLISTA=['muzyka/little-ginger-ghost.mp3','muzyka/nine-lives-no-rewind.mp3'];
+let utwor=Math.floor(Math.random()*PLAYLISTA.length);
+const piosenka=new Audio(PLAYLISTA[utwor]);piosenka.preload='auto';
+piosenka.addEventListener('ended',()=>{utwor=(utwor+1)%PLAYLISTA.length;piosenka.src=PLAYLISTA[utwor];if(!document.hidden)piosenka.play().catch(()=>{});});
 let przycisz=1;
 function glosnoscPiosenki(dt){
  przycisz+=(1-przycisz)*Math.min(1,dt*1.4);
@@ -985,7 +988,7 @@ function petla(now){
 const boot=d=>{if(d&&d.best>best){best=d.best;rekordStart();}requestAnimationFrame(petla);};
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-window.__gra={get seria(){return seria},get zebrane(){return zebrane},get stan(){return stan},get dyst(){return dyst},get zycia(){return zycia},przeszkody,ryby,start,muz:()=>({on:M.on,ac:ac&&ac.state,t:+piosenka.currentTime.toFixed(1),gra:!piosenka.paused,tempo:piosenka.playbackRate,glos:+piosenka.volume.toFixed(2)}),ustaw:(x,y)=>{tx=x;ty=y;}};
+window.__gra={get seria(){return seria},get zebrane(){return zebrane},get stan(){return stan},get dyst(){return dyst},get zycia(){return zycia},przeszkody,ryby,start,piosenka,muz:()=>({utwor:piosenka.src.split('/').pop(),on:M.on,ac:ac&&ac.state,t:+piosenka.currentTime.toFixed(1),gra:!piosenka.paused,tempo:piosenka.playbackRate,glos:+piosenka.volume.toFixed(2)}),ustaw:(x,y)=>{tx=x;ty=y;}};
 })();
 </script>
 </body>
