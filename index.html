@@ -19,7 +19,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left));display:none;justify-content:space-between;align-items:flex-start;text-shadow:0 1px 10px rgba(60,20,50,.5)}
 #hud.on{display:flex}
 #dyst{font-size:44px;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-#ryby{font-size:17px;font-weight:600;margin-top:6px}
+#rybyW{font-size:17px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:8px}
+#mnoz{background:var(--acc);color:var(--deep);border-radius:8px;padding:0 8px;font-weight:800;text-shadow:none}
+#moce{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:10px}
+.moc{font-size:17px;font-weight:700;background:rgba(38,16,44,.45);border-radius:10px;padding:2px 10px;border-left:4px solid var(--k);white-space:nowrap}
+#toast{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 96px);transform:translateX(-50%);max-width:min(440px,90vw);background:rgba(38,16,44,.78);border-radius:14px;padding:10px 18px;font-weight:700;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5}
+#toast.on{opacity:1}
+.przyciski{display:flex;gap:8px;flex-wrap:wrap}
+#koniec .przyciski{justify-content:center}
+.lista.odz li{display:block;padding:9px 14px}
+.lista.odz li b{display:block}
+.lista.odz li span{opacity:.85;font-weight:400}
+.odz li.brak{opacity:.5}
+#odznaki{background:rgba(38,16,44,.86);text-align:center}
+#odznaki .tekst{position:absolute;left:50%;top:max(6vh,20px);transform:translateX(-50%);width:min(520px,92vw);max-height:88vh;overflow:auto}
 #prawy{display:flex;gap:6px;align-items:center;pointer-events:auto}
 #zycia{display:flex;gap:4px;margin-right:6px}
 #zycia svg{width:26px;height:26px;fill:var(--ink);transition:opacity .25s}
@@ -78,7 +91,7 @@ input::placeholder{color:rgba(255,246,236,.55)}
 <div id="blysk"></div>
 
 <div id="hud">
- <div><div id="dyst">0 m</div><div id="ryby">0 rybek</div></div>
+ <div><div id="dyst">0 m</div><div id="rybyW"><span id="ryby">0 rybek</span><span id="mnoz" hidden></span></div><div id="moce"></div></div>
  <div id="prawy"><div id="zycia" aria-label="Życia"></div><button class="maly" id="dzwiekBtn" aria-pressed="true">Dźwięk</button><button class="maly" id="pauzaBtn">Pauza</button></div>
 </div>
 
@@ -86,7 +99,7 @@ input::placeholder{color:rgba(255,246,236,.55)}
  <img class="foto" src="obrazy/k1.webp" alt="Rudy kot z wystawionym języczkiem">
  <div class="tekst">
   <h1>Kot nad Doliną Grzybów</h1>
-  <p id="startOpis">Rudy kot dostał skrzydła i leci przez kanion pełen olbrzymich grzybów, skalnych słupów i wiszących mostów. Omijaj przeszkody i zbieraj złote rybki, a lot z każdą chwilą przyspiesza.</p>
+  <p id="startOpis">Rudy kot dostał skrzydła i leci przez kanion pełen olbrzymich grzybów, skalnych słupów i wiszących mostów. Omijaj przeszkody, zbieraj rybki i bonusy, a lot z każdą chwilą przyspiesza.</p>
   <form id="startForm" novalidate>
    <div id="imiePole"><label for="imie">Twoje imię do rankingu</label>
    <input id="imie" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="np. Ania K"></div>
@@ -97,7 +110,7 @@ input::placeholder{color:rgba(255,246,236,.55)}
   <p class="drobne klaw">Kota prowadzisz myszką albo strzałkami. Spacja zatrzymuje grę.</p>
   <p class="drobne dotyk">Kota prowadzisz, przesuwając palcem po ekranie.</p>
   <p class="drobne" id="rekordStart" hidden></p>
-  <button class="maly" id="rankingBtn" hidden>Ranking</button>
+  <p class="przyciski"><button class="maly" id="rankingBtn" hidden>Ranking</button><button class="maly" id="odzBtn">Odznaki</button></p>
  </div>
 </section>
 
@@ -116,7 +129,8 @@ input::placeholder{color:rgba(255,246,236,.55)}
   <p id="kMiejsce" class="drobne" hidden></p>
   <ol id="kLista" class="lista" hidden></ol>
   <button class="glowny" id="znowBtn">Leć jeszcze raz</button>
-  <p><button class="maly" id="kRankingBtn" hidden>Cały ranking</button></p>
+  <p id="kOdz" class="drobne" hidden></p>
+  <p class="przyciski"><button class="maly" id="kRankingBtn" hidden>Cały ranking</button><button class="maly" id="kOdzBtn">Odznaki</button></p>
  </div>
  <img class="foto" src="obrazy/k2.webp" alt="Rudy kot śpi zwinięty w kłębek">
 </section>
@@ -129,6 +143,16 @@ input::placeholder{color:rgba(255,246,236,.55)}
   <button class="glowny" id="rWrocBtn">Wracam</button>
  </div>
 </section>
+
+<section id="odznaki" class="ekran" aria-labelledby="oTytul">
+ <div class="tekst">
+  <h2 id="oTytul">Odznaki</h2>
+  <p id="oInfo" class="drobne"></p>
+  <ul id="oLista" class="lista odz"></ul>
+  <button class="glowny" id="oWrocBtn">Wracam</button>
+ </div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
@@ -281,6 +305,13 @@ const mostGeo=(()=>{
 })();
 /* rybka */
 const rybaMat=new T.MeshLambertMaterial({vertexColors:true,emissive:'#8a5200'});
+const teczaMat=new T.MeshLambertMaterial({vertexColors:true,emissive:'#6a1f8a'});
+const teczaGeo=zlacz([
+ {g:maluj(new T.IcosahedronGeometry(1,1),(x,y,z)=>C(z<-.3?'#ff7fbf':z<.3?'#b48cff':'#6fd6ff')),m:mtx(0,0,0,0,0,0,.42,.32,.78)},
+ {g:maluj(new T.ConeGeometry(.42,.6,4),()=>C('#ffe36f')),m:mtx(0,0,.95,-Math.PI/2,0,0,1,1,.35)},
+ {g:maluj(new T.IcosahedronGeometry(1,0),()=>C('#2a1430')),m:mtx(.3,.1,-.45,0,0,0,.08,.08,.08)},
+ {g:maluj(new T.IcosahedronGeometry(1,0),()=>C('#2a1430')),m:mtx(-.3,.1,-.45,0,0,0,.08,.08,.08)}
+]);
 const rybaGeo=zlacz([
  {g:maluj(new T.IcosahedronGeometry(1,1),(x,y)=>C(y>.2?'#ffd75e':'#ffb53a')),m:mtx(0,0,0,0,0,0,.42,.32,.78)},
  {g:maluj(new T.ConeGeometry(.42,.6,4),()=>C('#ffc94a')),m:mtx(0,0,.95,-Math.PI/2,0,0,1,1,.35)},
@@ -444,8 +475,9 @@ function brama(xl,xr,yt){
  kol.push({t:'b',x0:-60,x1:xl-.6,y0:0,y1:70,z0:-2.6,z1:2.6},{t:'b',x0:xr+.6,x1:60,y0:0,y1:70,z0:-2.6,z1:2.6},{t:'b',x0:xl-1,x1:xr+1,y0:yt+.6,y1:70,z0:-2.6,z1:2.6});
  return {g,kol};
 }
-function rybka(x,y,z){
- const m=new T.Mesh(rybaGeo,rybaMat);m.position.set(x,y,z);m.rotation.y=rand(0,6);scene.add(m);ryby.push(m);
+function rybka(x,y,z,tecza){
+ const m=new T.Mesh(tecza?teczaGeo:rybaGeo,tecza?teczaMat:rybaMat);m.position.set(x,y,z);m.rotation.y=rand(0,6);
+ if(tecza)m.scale.setScalar(1.6);m.userData.w=tecza?5:1;scene.add(m);ryby.push(m);
 }
 function wolne(o,gx,gy,R){return !o.kol.some(c=>trafia(c,0,gx,gy,c.z||0,R));}
 
@@ -467,19 +499,110 @@ function rzad(z){
  }else{
   const n=1+(Math.random()<.35+.45*D?1:0)+(Math.random()<.35*D?1:0);
   for(let k=0;k<n;k++)for(let p=0;p<10;p++){
-   const typ=Math.random(),x=rand(-XM-2,XM+2),dz=rand(-6,6);
-   const o=typ<.4?grzyb(x):typ<.6?slup(x):typ<.8?drzewo(x):wyspa(x,rand(YMIN+2,YMAX-1));
+   const x=rand(-XM-2,XM+2),dz=rand(-6,6);
    const f=dz>0?dz/G:0,qx=gx+(pgx-gx)*f,qy=gy+(pgy-gy)*f;
+   const o=nowaPrzeszkoda(x,qy);
    if(wolne(o,qx,qy,3.2)&&!przeszkody.some(q=>Math.abs(q.g.position.z-(z+dz))<8&&q.g.children.length&&Math.abs(q.g.children[0].position.x-x)<6)){dodaj(o,z+dz);break;}
   }
  }
- rybka(gx,gy,z);
+ const los=Math.random();
+ if(czasGry>10&&los<.07)bonus(pick(Object.keys(MOCE)),gx,gy,z);
+ else rybka(gx,gy,z,czasGry>6&&los<.12);
  if(Math.random()<.5)for(let i=1;i<4;i++){
   const f=i/4,x=pgx+(gx-pgx)*(1-f),y=pgy+(gy-pgy)*(1-f),zz=z+G*f;
   if(!przeszkody.some(o=>Math.abs(o.g.position.z-zz)<16&&o.kol.some(c=>trafia(c,o.g.position.z,x,y,zz,1.8))))rybka(x,y,zz);
  }
 }
-function wyczysc(){for(const o of przeszkody)scene.remove(o.g);przeszkody.length=0;for(const m of ryby)scene.remove(m);ryby.length=0;}
+function wyczysc(){for(const o of przeszkody)scene.remove(o.g);przeszkody.length=0;for(const m of ryby)scene.remove(m);ryby.length=0;for(const b of bonusy)scene.remove(b);bonusy.length=0;}
+
+/* wodospad: kolumna wody spadająca ze skalnej półki */
+const wodaTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='rgba(185,222,255,.5)';x.fillRect(0,0,64,256);
+ for(let i=0;i<80;i++){x.fillStyle='rgba(255,255,255,'+rand(.25,.75).toFixed(2)+')';x.fillRect(rand(0,64),rand(0,256),rand(1.5,4),rand(18,60));}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,3);return t;})();
+const wodaMat=new T.MeshBasicMaterial({map:wodaTex,transparent:true,depthWrite:false,side:T.DoubleSide});
+const pianaMat=new T.SpriteMaterial({map:miekkaTekstura('rgba(255,255,255,.95)'),transparent:true,depthWrite:false});
+function wodospad(x){
+ const g=new T.Group(),H=rand(30,44),w=rand(3.6,5);
+ const woda=new T.Mesh(new T.CylinderGeometry(w/2,w*.62,H,14,1,true),wodaMat);woda.position.set(x,H/2,0);g.add(woda);
+ g.add(mesh(pick(skaly),mVC,x,H+1.2,0,w*.95,2.4,w*.85,rand(0,6)));
+ g.add(mesh(mechGeo,mVC,x,H+2.6,0,w*.85,.9,w*.75));
+ for(let i=0;i<4;i++){const sp=new T.Sprite(pianaMat);sp.position.set(x+rand(-1.2,1.2),rand(.5,1.8),rand(-1.2,1.2));sp.scale.setScalar(rand(4,6.5));g.add(sp);}
+ return {g,kol:[{t:'c',x,z:0,r:w*.58,y0:0,y1:H+3}]};
+}
+/* kamień spadający z nieba, cień na ziemi ostrzega, gdzie wyląduje */
+const cienKamTex=miekkaTekstura('rgba(40,15,25,.8)');
+function kamien(x){
+ const g=new T.Group(),r=rand(2.4,3.4),yk=r*.85,Y0=62;
+ const k=mesh(pick(skaly),mVC,x,Y0,0,r,r*.9,r,rand(0,6));g.add(k);
+ const cien=new T.Mesh(new T.CircleGeometry(r*1.4,20),new T.MeshBasicMaterial({map:cienKamTex,transparent:true,depthWrite:false,opacity:.3}));
+ cien.rotation.x=-Math.PI/2;cien.position.set(x,.08,0);cien.scale.setScalar(.25);g.add(cien);
+ const c={t:'e',x,y:yk,z:0,rx:r*.9,ry:r*.85,rz:r*.9};let v=0;
+ return {g,kol:[c],upd(dt){
+  if(g.position.z>-150&&k.position.y>yk){v+=55*dt;k.position.y=Math.max(yk,k.position.y-v*dt);k.rotation.x+=dt*2.5;
+   if(k.position.y===yk&&g.position.z>-90)ton(110,40,.3,'sine',.07);}
+  const f=clamp(1-(k.position.y-yk)/(Y0-yk),0,1);cien.scale.setScalar(.25+f*.75);cien.material.opacity=.3+f*.55;
+  c.y=k.position.y;
+ }};
+}
+/* stadko nietoperzy: lecą na kota, falując na boki */
+const nietMat=new T.MeshLambertMaterial({color:'#3b2440',side:T.DoubleSide});
+const nietCialo=maluj(new T.IcosahedronGeometry(1,1),(x,y)=>C(y>.3?'#5a3660':'#43284a'));
+const skrzGeo=(()=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute([0,0,-.5,0,0,.6,2.3,.25,.15,0,0,-.5,2.3,.25,.15,1.5,-.1,-.95],3));q.computeVertexNormals();return q;})();
+const uchoGeo=maluj(new T.ConeGeometry(.22,.6,4),()=>C('#43284a'));
+function nietoperze(yUnik){
+ const g=new T.Group(),kol=[],ruch=[],n=2+(Math.random()<.5?1:0);
+ for(let i=0;i<n;i++){
+  let y=rand(YMIN+2,YMAX-1);if(Math.abs(y-yUnik)<5.5)y=yUnik+(y>yUnik?5.5:-5.5);
+  if(y<YMIN+1||y>YMAX)continue;
+  const b=new T.Group();b.add(mesh(nietCialo,mVC,0,0,0,.7,.6,.9));
+  for(const s of[-1,1])b.add(mesh(uchoGeo,mVC,s*.35,.6,-.3,1,1,1));
+  const l=new T.Mesh(skrzGeo,nietMat),pr=new T.Mesh(skrzGeo,nietMat);pr.scale.x=-1;b.add(l,pr);
+  const x0=rand(-XM,XM),z0=rand(-4,4);b.position.set(x0,y,z0);b.scale.setScalar(1.3);g.add(b);
+  const c={t:'e',x:x0,y,z:z0,rx:2,ry:1.1,rz:1.3};kol.push(c);
+  ruch.push({b,l,pr,c,x0,y0:y,f:rand(0,6),a:rand(5,9)});
+ }
+ let t=0;
+ return {g,kol,upd(dt){t+=dt;for(const r of ruch){
+  const x=clamp(r.x0+Math.sin(t*1.2+r.f)*r.a,-XM-2,XM+2),y=r.y0+Math.sin(t*3+r.f)*.6;
+  r.b.position.set(x,y,r.b.position.z+dt*7);r.b.rotation.z=Math.cos(t*1.2+r.f)*.35;
+  r.c.x=x;r.c.y=y;r.c.z=r.b.position.z;const m=Math.sin(t*16+r.f);r.l.rotation.z=m*.7;r.pr.rotation.z=-m*.7;
+ }}};
+}
+function nowaPrzeszkoda(x,yUnik){
+ const r=Math.random();
+ if(czasGry>20&&r<.08)return wodospad(x);
+ if(czasGry>12&&r<.15)return kamien(x);
+ if(czasGry>25&&r<.22)return nietoperze(yUnik);
+ const t=Math.random();
+ return t<.4?grzyb(x):t<.6?slup(x):t<.8?drzewo(x):wyspa(x,rand(YMIN+2,YMAX-1));
+}
+
+/* ---------- bonusy ---------- */
+const MOCE={
+ mieta:{nazwa:'Kocimiętka',czas:5,opis:'5 sekund nietykalności',k:'#7ee08a',halo:'rgba(140,255,150,.85)'},
+ magnes:{nazwa:'Magnes',czas:8,opis:'rybki same lecą do kota',k:'#ff6a5a',halo:'rgba(255,120,100,.85)'},
+ klebek:{nazwa:'Kłębek włóczki',czas:5,opis:'lot na chwilę zwalnia',k:'#ff9fd0',halo:'rgba(255,170,220,.85)'}
+};
+const bonusGeo={
+ mieta:zlacz([...[0,1,2,3,4,5].map(i=>({g:maluj(new T.IcosahedronGeometry(1,1),()=>C(i%2?'#4fae4a':'#86d870')),m:mtx(Math.cos(i*1.05)*.62,Math.sin(i*1.05)*.62,0,0,0,i*1.05,.62,.26,.2)})),
+  {g:maluj(new T.IcosahedronGeometry(1,1),()=>C('#c6f2a0')),m:mtx(0,0,0,0,0,0,.3,.3,.3)}]),
+ magnes:zlacz([{g:maluj(new T.TorusGeometry(.62,.24,8,18,Math.PI),()=>C('#e8453c')),m:mtx(0,.1,0,0,0,0)},
+  {g:maluj(new T.CylinderGeometry(.24,.24,.42,8),()=>C('#e9e4ec')),m:mtx(.62,-.1,0)},
+  {g:maluj(new T.CylinderGeometry(.24,.24,.42,8),()=>C('#e9e4ec')),m:mtx(-.62,-.1,0)}]),
+ klebek:zlacz([{g:maluj(wzburz(new T.IcosahedronGeometry(.75,2),.05,4),(x,y,z)=>C(hash(x,y,z)>.5?'#ff8cc6':'#f6a6d6')),m:mtx(0,0,0)},
+  {g:maluj(new T.TorusGeometry(.76,.06,6,24),()=>C('#d65a9a')),m:mtx(0,0,0,.6,0,.3)},
+  {g:maluj(new T.TorusGeometry(.76,.06,6,24),()=>C('#d65a9a')),m:mtx(0,0,0,-.5,.9,0)},
+  {g:maluj(new T.CylinderGeometry(.05,.05,1.4,4),()=>C('#d65a9a')),m:mtx(.7,-.7,0,0,0,.8)}])
+};
+const haloTex={};for(const k in MOCE)haloTex[k]=miekkaTekstura(MOCE[k].halo);
+const bonusy=[];
+function bonus(typ,x,y,z){
+ const g=new T.Group();const m=new T.Mesh(bonusGeo[typ],mVC);m.scale.setScalar(1.5);g.add(m);
+ const h=new T.Sprite(new T.SpriteMaterial({map:haloTex[typ],transparent:true,depthWrite:false,opacity:.75}));h.scale.setScalar(4.6);g.add(h);
+ g.position.set(x,y,z);g.userData.typ=typ;scene.add(g);bonusy.push(g);
+}
+const aura=new T.Mesh(new T.SphereGeometry(3.3,22,14),new T.MeshBasicMaterial({color:'#a6ffb4',transparent:true,opacity:0,depthWrite:false}));scene.add(aura);
 
 /* błysk zebrania */
 const pierscienie=[];
@@ -602,16 +725,75 @@ const LAPA='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16"
 const rybkiTxt=n=>n===1?'1 rybka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?n+' rybki':n+' rybek';
 function rysujZycia(){$('zycia').innerHTML=[0,1,2].map(i=>i<zycia?LAPA:LAPA.replace('<svg','<svg class="zgasle"')).join('');$('zycia').setAttribute('aria-label','Życia: '+zycia);}
 function pokaz(id){for(const e of document.querySelectorAll('.ekran'))e.classList.toggle('on',e.id===id);$('hud').classList.toggle('on',id===null||id==='pauza');}
+/* seria rybek i mnożnik */
+let seria=0,mnoz=1,dystTraf=0,mocLicz=0,spow=1;
+const moc={mieta:0,magnes:0,klebek:0};
+function pokazRyby(){$('ryby').textContent=rybkiTxt(zebrane);const e=$('mnoz');e.hidden=mnoz<2;e.textContent='x'+mnoz;}
+function zjedz(w){
+ seria++;const nm=seria>=25?3:seria>=10?2:1;
+ if(nm>mnoz)toast('Seria '+seria+' rybek, mnożnik x'+nm);
+ mnoz=nm;zebrane+=w*mnoz;pokazRyby();
+ if(w>1){zdobadz('tecza');toast('Tęczowa rybka: +'+(w*mnoz));}
+}
+function przerwijSerie(){if(seria===0)return;seria=0;mnoz=1;pokazRyby();}
+let mocTxt='';
+function pokazMoce(){
+ const t=Object.keys(MOCE).filter(k=>moc[k]>0).map(k=>k+Math.ceil(moc[k])).join();
+ if(t===mocTxt)return;mocTxt=t;const e=$('moce');e.innerHTML='';
+ for(const k in MOCE)if(moc[k]>0){const d=document.createElement('div');d.className='moc';d.style.setProperty('--k',MOCE[k].k);d.textContent=MOCE[k].nazwa+' '+Math.ceil(moc[k])+' s';e.appendChild(d);}
+}
+/* komunikaty */
+const kolejka=[];let toastT=0;
+function toast(t){kolejka.push(t);if(kolejka.length>3)kolejka.shift();}
+function krokToast(dt){
+ const e=$('toast');
+ if(toastT>0){toastT-=dt;if(toastT<=0)e.classList.remove('on');return;}
+ if(toastT>-.35){toastT-=dt;return;}
+ if(kolejka.length&&(stan==='gra'||stan==='upadek')){e.textContent=kolejka.shift();e.classList.add('on');toastT=2.2;}
+}
+/* odznaki (zapisane na tym urządzeniu) */
+const ODZNAKI=[
+ {id:'pierwszy',nazwa:'Pierwszy lot',opis:'Ukończ pierwszy lot'},
+ {id:'m1000',nazwa:'Tysiąc metrów',opis:'Przeleć 1000 m w jednym locie'},
+ {id:'m2500',nazwa:'Daleki lot',opis:'Przeleć 2500 m w jednym locie'},
+ {id:'czysty',nazwa:'Bez draśnięcia',opis:'Przeleć 1000 m bez uderzenia'},
+ {id:'ryby100',nazwa:'Pełny brzuszek',opis:'Zbierz 100 rybek w jednym locie'},
+ {id:'seria25',nazwa:'Mistrz serii',opis:'Złap 25 rybek z rzędu, żadnej nie omijając'},
+ {id:'tecza',nazwa:'Tęczowa rybka',opis:'Złap tęczową rybkę'},
+ {id:'moce3',nazwa:'Kocia moc',opis:'Złap 3 bonusy w jednym locie'},
+ {id:'loty10',nazwa:'Stały bywalec',opis:'Ukończ 10 lotów'}
+];
+let odz={},lotow=0,noweOdz=[];
+try{odz=JSON.parse(localStorage.getItem('kot-dolina-odznaki')||'{}')||{};lotow=+localStorage.getItem('kot-dolina-loty')||0;}catch(e){}
+function zdobadz(id,cicho){
+ if(odz[id])return;odz[id]=Date.now();zapiszLok('kot-dolina-odznaki',JSON.stringify(odz));
+ const o=ODZNAKI.find(x=>x.id===id);noweOdz.push(o.nazwa);odznakiStart();
+ if(!cicho){toast('Nowa odznaka: '+o.nazwa);ton(784,1175,.25,'triangle',.07);ton(1175,1568,.3,'sine',.05,.12);}
+}
+function sprawdzOdznaki(){
+ if(dyst>=1000)zdobadz('m1000');if(dyst>=2500)zdobadz('m2500');if(dyst-dystTraf>=1000)zdobadz('czysty');
+ if(zebrane>=100)zdobadz('ryby100');if(seria>=25)zdobadz('seria25');if(mocLicz>=3)zdobadz('moce3');
+}
+function odznakiStart(){const n=ODZNAKI.filter(o=>odz[o.id]).length;$('odzBtn').textContent=$('kOdzBtn').textContent='Odznaki '+n+' z '+ODZNAKI.length;}
+function pokazOdznaki(){
+ RK.skad=stan==='koniec'?'koniec':'start';pokaz('odznaki');$('oWrocBtn').focus();
+ const n=ODZNAKI.filter(o=>odz[o.id]).length;$('oInfo').textContent='Zdobyte: '+n+' z '+ODZNAKI.length+'. Odznaki zapisują się na tym urządzeniu.';
+ const l=$('oLista');l.innerHTML='';
+ for(const o of ODZNAKI){const li=document.createElement('li');li.className=odz[o.id]?'ja':'brak';li.setAttribute('aria-label',o.nazwa+(odz[o.id]?', zdobyta. ':', jeszcze nie. ')+o.opis);
+  const b=document.createElement('b');b.textContent=o.nazwa;const sp=document.createElement('span');sp.textContent=o.opis;li.append(b,sp);l.appendChild(li);}
+}
+odznakiStart();
 function rekordStart(){const e=$('rekordStart');e.hidden=!best;e.textContent='Najlepszy lot: '+best+' m';}
 rekordStart();pokazImie();
 
 function start(){
  audio();wyczysc();
  czasGry=0;dyst=0;zebrane=0;zycia=3;niet=1;wstrzas=0;predk=24;
+ seria=0;mnoz=1;dystTraf=0;mocLicz=0;spow=1;noweOdz=[];kolejka.length=0;for(const k in moc)moc[k]=0;pokazMoce();
  kx=0;ky=9;vx=vy=0;tx=0;ty=9;gx=0;gy=9;pgx=0;pgy=9;
  zOst=-110+odstep();while(zOst-odstep()>=SPAWN_Z){zOst-=odstep();rzad(zOst);}
  kot.g.visible=true;kot.g.rotation.set(0,0,0);
- rysujZycia();$('ryby').textContent=rybkiTxt(0);pokaz(null);stan='gra';
+ rysujZycia();pokazRyby();pokaz(null);stan='gra';
  RK.sesja=API&&RK.imie?api('start',{id:RK.id}):null;
  ton(520,780,.18,'triangle',.08);
 }
@@ -622,11 +804,14 @@ function koniec(){
  if(nowy){best=m;try{localStorage.setItem('kot-dolina-rekord',String(best));}catch(e){}}
  $('kTytul').textContent=nowy?'Nowy rekord: '+m+' m':'Drzemka po '+m+' m';
  $('kOpis').textContent='Zebrane rybki: '+zebrane+'. Najlepszy lot: '+best+' m.';
+ lotow++;zapiszLok('kot-dolina-loty',String(lotow));zdobadz('pierwszy',true);if(lotow>=10)zdobadz('loty10',true);
+ const ko=$('kOdz');ko.hidden=!noweOdz.length;ko.textContent=(noweOdz.length>1?'Nowe odznaki: ':'Nowa odznaka: ')+noweOdz.join(', ');
+ $('toast').classList.remove('on');kolejka.length=0;for(const k in moc)moc[k]=0;pokazMoce();
  rekordStart();pokaz('koniec');$('znowBtn').focus();
  zapiszWynik(m,zebrane);
 }
 function trafiony(){
- zycia--;muzUderzenie(zycia<=0);niet=1.6;wstrzas=malo?0:.7;rysujZycia();
+ zycia--;muzUderzenie(zycia<=0);niet=1.6;przerwijSerie();dystTraf=dyst;wstrzas=malo?0:.7;rysujZycia();
  const b=$('blysk');b.style.transition='none';b.style.opacity=.45;requestAnimationFrame(()=>{b.style.transition='opacity .45s ease-out';b.style.opacity=0;});
  ton(160,50,.35,'sine',.12);
  if(zycia<=0){stan='upadek';upadekT=0;}
@@ -680,6 +865,9 @@ $('startForm').addEventListener('submit',async e=>{
 });
 $('zmienImie').addEventListener('click',()=>{RK.imie='';zapiszLok('kot-dolina-imie',null);$('imie').value='';pokazImie();$('imie').focus();});
 $('rankingBtn').addEventListener('click',pokazRanking);
+$('odzBtn').addEventListener('click',pokazOdznaki);
+$('kOdzBtn').addEventListener('click',pokazOdznaki);
+$('oWrocBtn').addEventListener('click',()=>{pokaz(RK.skad);(RK.skad==='koniec'?$('znowBtn'):$('startBtn')).focus();});
 $('kRankingBtn').addEventListener('click',pokazRanking);
 $('rWrocBtn').addEventListener('click',()=>{pokaz(RK.skad);(RK.skad==='koniec'?$('znowBtn'):$('startBtn')).focus();});
 $('znowBtn').addEventListener('click',start);
@@ -699,7 +887,10 @@ function ruszSwiat(d){
  gruntTex.offset.y+=d/120;
  for(const g of segs){g.position.z+=d;if(g.position.z>SEG_L*1.5){g.position.z-=SEG_N*SEG_L;rozloz(g);}}
  for(let i=przeszkody.length-1;i>=0;i--){const o=przeszkody[i];o.g.position.z+=d;if(o.g.position.z>40){scene.remove(o.g);przeszkody.splice(i,1);}}
- for(let i=ryby.length-1;i>=0;i--){const m=ryby[i];m.position.z+=d;if(m.position.z>20){scene.remove(m);ryby.splice(i,1);}}
+ for(let i=ryby.length-1;i>=0;i--){const m=ryby[i];m.position.z+=d;
+  if(!m.userData.minieta&&m.position.z>3&&m.position.z<60){m.userData.minieta=true;if(stan==='gra')przerwijSerie();}
+  if(m.position.z>20){scene.remove(m);ryby.splice(i,1);}}
+ for(let i=bonusy.length-1;i>=0;i--){const b=bonusy[i];b.position.z+=d;if(b.position.z>20){scene.remove(b);bonusy.splice(i,1);}}
  for(let i=0;i<PYL;i++){let z=pylPos[i*3+2]+d*.9;if(z>20)z-=280;pylPos[i*3+2]=z;}
  pylGeo.attributes.position.needsUpdate=true;
  zOst+=d;
@@ -708,9 +899,14 @@ const kule=[[0,.56,-2.35,.8],[0,0,.38,1.02]];
 function kolizje(){
  for(const m of ryby){
   const dx=m.position.x-kx,dy=m.position.y-ky,dz=m.position.z+.8;
-  if(dx*dx+dy*dy+dz*dz<5.3){m.position.z=99;zebrane++;$('ryby').textContent=rybkiTxt(zebrane);pierscien(new T.Vector3(kx,ky,-1.6));ton(880,1320,.12,'triangle',.08);ton(1320,1760,.1,'sine',.05,.06);}
+  if(dx*dx+dy*dy+dz*dz<5.3){m.position.z=99;zjedz(m.userData.w||1);pierscien(new T.Vector3(kx,ky,-1.6));ton(880,1320,.12,'triangle',.08);ton(1320,1760,.1,'sine',.05,.06);}
  }
- if(niet>0)return;
+ for(const b of bonusy){
+  const dx=b.position.x-kx,dy=b.position.y-ky,dz=b.position.z+.8;
+  if(dx*dx+dy*dy+dz*dz<8){const t=b.userData.typ;b.position.z=99;moc[t]=MOCE[t].czas;mocLicz++;
+   toast(MOCE[t].nazwa+': '+MOCE[t].opis);pierscien(new T.Vector3(kx,ky,-1.6));ton(660,990,.18,'triangle',.08);ton(990,1480,.22,'sine',.06,.08);}
+ }
+ if(niet>0||moc.mieta>0)return;
  for(const o of przeszkody){
   const oz=o.g.position.z;if(oz<-14||oz>10)continue;
   for(const c of o.kol)for(const k of kule)if(trafia(c,oz,kx+k[0],ky+k[1],k[2],k[3])){trafiony();return;}
@@ -721,8 +917,12 @@ function krok(dt){
  if(stan==='gra'){czasGry+=dt;predk=24+30*Math.min(1,czasGry/100)+Math.max(0,czasGry-100)*.04;}
  else if(stan==='upadek'){predk*=Math.exp(-dt*2.5);}
  else if(stan==='menu'||stan==='koniec'){predk+=(14-predk)*Math.min(1,dt*2);}
- const d=predk*dt;
+ spow+=((stan==='gra'&&moc.klebek>0?.6:1)-spow)*Math.min(1,dt*3);
+ const d=predk*spow*dt;
  ruszSwiat(d);
+ for(const o of przeszkody)if(o.upd)o.upd(dt);
+ wodaTex.offset.y+=dt*1.4;
+ krokToast(dt);
  if(stan==='gra'){
   dyst+=d*.5;
   while(zOst-odstep()>=SPAWN_Z){zOst-=odstep();rzad(zOst);}
@@ -731,7 +931,10 @@ function krok(dt){
   const nvx=clamp((tx-kx)*7,-34,34),nvy=clamp((ty-ky)*7,-28,28);
   vx+=(nvx-vx)*Math.min(1,dt*9);vy+=(nvy-vy)*Math.min(1,dt*9);
   kx=clamp(kx+vx*dt,-XM,XM);ky=clamp(ky+vy*dt,YMIN,YMAX);
-  niet=Math.max(0,niet-dt);kolizje();
+  niet=Math.max(0,niet-dt);
+  for(const k in moc)moc[k]=Math.max(0,moc[k]-dt);pokazMoce();
+  if(moc.magnes>0)for(const m of ryby){const z=m.position.z;if(z>-50&&z<1&&Math.abs(m.position.x-kx)<20){const q=Math.min(1,dt*(z>-20?6:3));m.position.x+=(kx-m.position.x)*q;m.position.y+=(ky-m.position.y)*q;}}
+  kolizje();sprawdzOdznaki();
   $('dyst').textContent=Math.round(dyst)+' m';
  }else if(stan==='upadek'){
   upadekT+=dt;vy-=30*dt;ky=Math.max(1.2,ky+vy*dt);kx+=vx*dt*.5;
@@ -750,6 +953,10 @@ function krok(dt){
   m.position.set(Math.sin(czas*3-i*.55)*.4*f,.15+f*.35+Math.sin(czas*4.2-i*.6)*.2*f,1.75+i*.36);m.scale.set(r*.9,r*.8,r*1.2);});
  kot.g.visible=!(niet>0&&stan==='gra'&&Math.floor(czas*12)%2===0);
  kot.cien.position.set(kx,.06,-.3);const sk=clamp(1.4-ky/30,.4,1.4);kot.cien.scale.set(sk,sk,sk);kot.cien.material.opacity=clamp(1-ky/26,.15,.85);
+ /* aura kocimiętki */
+ const am=stan==='gra'&&moc.mieta>0?(moc.mieta<1.5&&Math.floor(czas*8)%2?.08:.24+Math.sin(czas*6)*.05):0;
+ aura.material.opacity+=(am-aura.material.opacity)*Math.min(1,dt*10);aura.visible=aura.material.opacity>.01;aura.position.set(kx,ky+.3,-.6);
+ for(const b of bonusy){b.rotation.y+=dt*2;b.children[0].rotation.x=Math.sin(czas*2)*.3;}
  /* ryby i pierścienie */
  for(const m of ryby){m.rotation.y+=dt*2.6;m.position.y+=Math.sin(czas*3+m.position.z*.3)*dt*.6;}
  for(const m of pierscienie)if(m.visible){m.userData.t+=dt/.35;const t=m.userData.t;m.scale.setScalar(1+t*2.4);m.material.opacity=Math.max(0,1-t);m.lookAt(camera.position);if(t>=1)m.visible=false;}
@@ -776,7 +983,7 @@ function petla(now){
 const boot=d=>{if(d&&d.best>best){best=d.best;rekordStart();}requestAnimationFrame(petla);};
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-window.__gra={get stan(){return stan},get dyst(){return dyst},get zycia(){return zycia},przeszkody,ryby,start,muz:()=>({on:M.on,ac:ac&&ac.state,t:+piosenka.currentTime.toFixed(1),gra:!piosenka.paused,tempo:piosenka.playbackRate,glos:+piosenka.volume.toFixed(2)}),ustaw:(x,y)=>{tx=x;ty=y;}};
+window.__gra={get seria(){return seria},get zebrane(){return zebrane},get stan(){return stan},get dyst(){return dyst},get zycia(){return zycia},przeszkody,ryby,start,muz:()=>({on:M.on,ac:ac&&ac.state,t:+piosenka.currentTime.toFixed(1),gra:!piosenka.paused,tempo:piosenka.playbackRate,glos:+piosenka.volume.toFixed(2)}),ustaw:(x,y)=>{tx=x;ty=y;}};
 })();
 </script>
 </body>
