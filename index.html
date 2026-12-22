@@ -543,6 +543,24 @@ function wolne(o,gx,gy,R){return !o.kol.some(c=>trafia(c,0,gx,gy,c.z||0,R));}
 let gx=0,gy=10,pgx=0,pgy=10,zOst=0,czasGry=0;
 const odstep=()=>40-18*Math.min(1,czasGry/100);
 function dodaj(o,z){o.g.position.z=z;scene.add(o.g);przeszkody.push(o);}
+/* rozwidlenie: skalny grzbiet (pion, lewo/prawo) albo półka (poziom, góra/dół) dzielą kanion na dwa tory.
+   Każdy kawałek ma długość L po z, żeby kolizje (sprawdzane blisko kota) działały na całej długości. */
+const YPOL=13;
+function grzbiet(hs,L,czolo){
+ const g=new T.Group(),sz=L*.56;
+ for(const [y,sy] of [[9,10.5],[27,10],[45,10]])g.add(mesh(pick(skaly),mVC,rand(-.2,.2),y+rand(-1,1),0,hs*(czolo?.85:1.05),sy,sz,pick([0,Math.PI])));
+ if(Math.random()<.5)g.add(mesh(pick(koronaGeo),mVC,0,55,0,Math.max(2,hs*1.3),2.5,sz*.8));
+ if(czolo)for(let i=0;i<2;i++)g.add(mesh(pick(grzybekGeo),mVC,rand(-.4,.4)*hs,rand(2,14),L*.45,1.6,1.6,1.6));
+ return {g,kol:[{t:'b',x0:-hs*.92,x1:hs*.92,y0:-5,y1:70,z0:-L/2,z1:L/2}]};
+}
+function polka(hs,L,czolo){
+ const g=new T.Group(),sz=L*.56;
+ for(let x=-25;x<=25;x+=8.5)g.add(mesh(pick(skaly),mVC,x+rand(-1,1),YPOL+rand(-.3,.3),0,rand(5.6,6.6),hs*(czolo?.85:1.05),sz,pick([0,Math.PI])));
+ if(czolo||Math.random()<.4)for(let i=0;i<3;i++)g.add(mesh(pick(grzybekGeo),mVC,rand(-14,14),YPOL+hs*.85,rand(-L/3,L/3),1.8,1.8,1.8));
+ if(Math.random()<.6)for(let i=0;i<2;i++){const k=mesh(korGeo,mVC,rand(-14,14),YPOL-hs*.8,rand(-L/3,L/3),.18,-rand(1.5,3.5),.18);g.add(k);}
+ return {g,kol:[{t:'b',x0:-60,x1:60,y0:YPOL-hs*.92,y1:YPOL+hs*.92,z0:-L/2,z1:L/2}]};
+}
+let widelec=null;
 /* ile kot zdąży przelecieć w czasie t, sterując klawiszami (rozpęd v0 -> v0+dv w .45 s), minus chwila na reakcję */
 function zasieg(t,v0,dv){t=Math.max(0,t-.1);return t<.45?v0*t+dv*t*t/.9:(v0+dv/2)*.45+(v0+dv)*(t-.45);}
 let ciasnyRzad=false;
@@ -552,14 +570,30 @@ function rzad(z){
  pgx=gx;pgy=gy;
  gx=clamp(gx+clamp(rand(-1,1)*(8+6*D),-mx,mx),-XM+3,XM-3);gy=clamp(gy+clamp(rand(-1,1)*(5+4*D),-my,my),YMIN+1.5,YMAX-2.5);
  const r=Math.random(),byl=ciasnyRzad;ciasnyRzad=false;
- if(!byl&&czasGry>18&&r<.1){
+ if(!widelec&&!byl&&czasGry>12&&r>.22&&r<.31){
+  const pion=Math.random()<.6,odl=pion?Math.abs(pgx)+mx-3.5:Math.abs(pgy-YPOL)+my-3.4;
+  if(odl>=.8)widelec={pion,n:4+(Math.random()*3|0),k:0,hs:Math.min(pion?3:2,odl),
+   s:pion?(Math.sign(pgx)||1):(Math.sign(pgy-YPOL)||1)};
+ }
+ let wid=null;
+ if(widelec){
+  const W=widelec;wid=W;
+  if(W.k>0)W.hs=Math.min(W.pion?3:2,W.hs+.6*(W.pion?mx:my));
+  if(W.k===0){W.rx=rand(-XM+4,XM-4);W.ry=rand(YMIN+3,YMAX-4);}
+  if(W.pion)gx=W.s>0?clamp(Math.max(gx,W.hs+3.5),-XM,XM-2):clamp(Math.min(gx,-W.hs-3.5),-XM+2,XM);
+  else gy=W.s>0?clamp(Math.max(gy,YPOL+W.hs+3.4),0,YMAX-1.5):clamp(Math.min(gy,YPOL-W.hs-3.4),YMIN+1,30);
+  const ost=W.k===W.n-1,dl=ost?G*.5:G,np=Math.ceil(dl/9),L=dl/np;
+  for(let i=0;i<np;i++)dodaj((W.pion?grzbiet:polka)(W.hs,L*1.04,W.k===0&&i===0),z-L*(i+.5));
+ }
+ if(wid&&!wid.pion){}
+ else if(!wid&&!byl&&czasGry>18&&r<.1){
   ciasnyRzad=true;
   const w=rand(13,17)-3*D,xl=clamp(gx-w/2,-XM-2,XM+2-w),h=rand(10,12.5)-2*D;
   const lo=Math.max(-3,pgy-my-h+3.4),hi=Math.min(YMAX+2-h,pgy+my-3.4);
   let yb=hi>lo?rand(lo,hi):Math.min(-3,hi);if(yb<3)yb=0;const yt=Math.max(yb+h,15);
   gx=xl+w/2;gy=clamp(gy,yb?yb+3.4:YMIN+1,yt-3.4);
   dodaj(brama(xl,xl+w,yb,yt),z);
- }else if(!byl&&r<.22){
+ }else if(!wid&&!byl&&r<.22){
   ciasnyRzad=true;
   const yb=gy>12?clamp(gy-rand(4.5,7),5,gy-4.5):clamp(gy+rand(4.6,7),gy+4.6,23);
   dodaj(most(yb),z);
@@ -567,10 +601,18 @@ function rzad(z){
   const n=1+(Math.random()<.35+.45*D?1:0)+(Math.random()<.35*D?1:0);
   for(let k=0;k<n;k++)for(let p=0;p<10;p++){
    const x=rand(-XM-2,XM+2),dz=rand(-6,6);
+   if(wid&&Math.abs(x)<wid.hs+3)continue;
    const f=dz>0?dz/G:0,qx=gx+(pgx-gx)*f,qy=gy+(pgy-gy)*f;
    const o=nowaPrzeszkoda(x,qy);
    if(wolne(o,qx,qy,3.2)&&!przeszkody.some(q=>Math.abs(q.g.position.z-(z+dz))<8&&q.g.children.length&&Math.abs(q.g.children[0].position.x-x)<6)){dodaj(o,z+dz);break;}
   }
+ }
+ if(wid){const W=wid;
+  /* tor bez wytyczonej trasy: więcej rybek, ale i więcej przeszkód; tych rybek nie trzeba łapać */
+  const ox=W.pion?-W.s*(W.hs+3.5+rand(0,4)):W.rx,oy=W.pion?W.ry:(W.s>0?rand(YMIN+1.5,YPOL-W.hs-3):rand(YPOL+W.hs+3,YMAX-2));
+  for(let i=0;i<3;i++){const zz=z-G*i/3;
+   if(!przeszkody.some(o=>Math.abs(o.g.position.z-zz)<16&&o.kol.some(c=>trafia(c,o.g.position.z,ox,oy,zz,1.8)))){rybka(ox,oy,zz,i===1&&W.k===(W.n>>1));ryby[ryby.length-1].userData.minieta=true;}}
+  if(++W.k>=W.n){widelec=null;ciasnyRzad=true;}
  }
  const los=Math.random();
  if(czasGry>10&&los<.07)bonus(pick(Object.keys(MOCE)),gx,gy,z);
@@ -896,7 +938,7 @@ rekordStart();pokazImie();
 
 function start(){
  audio();wyczysc();
- czasGry=0;dyst=0;zebrane=0;zycia=3;niet=1;wstrzas=0;predk=24;
+ czasGry=0;dyst=0;zebrane=0;zycia=3;niet=1;wstrzas=0;predk=24;widelec=null;ciasnyRzad=false;
  seria=0;mnoz=1;dystTraf=0;mocLicz=0;spow=1;noweOdz=[];kolejka.length=0;for(const k in moc)moc[k]=0;pokazMoce();
  kx=0;ky=9;vx=vy=0;tx=0;ty=9;gx=0;gy=9;pgx=0;pgy=9;
  zOst=-110+odstep();while(zOst-odstep()>=SPAWN_Z){zOst-=odstep();rzad(zOst);}
