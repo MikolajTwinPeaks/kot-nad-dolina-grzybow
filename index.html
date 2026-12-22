@@ -319,6 +319,56 @@ const rybaGeo=zlacz([
  {g:maluj(new T.IcosahedronGeometry(1,0),()=>C('#3a2414')),m:mtx(-.3,.1,-.45,0,0,0,.08,.08,.08)}
 ]);
 
+/* kryształy: kępa sześciokątnych słupków, fiolet przechodzący w błękit (wysokość 1, promień ~1) */
+const mKrysz=new T.MeshLambertMaterial({vertexColors:true,emissive:'#2c1652'});
+const kolKrysz=(y,s)=>C('#4b2f86').lerp(C(s?'#8fe6ff':'#c7a8ff'),clamp(y,0,1)).multiplyScalar(.9+hash(y,s,1)*.15);
+function slupekKrysz(x,z,h,r,rx,rz,s){
+ const l=[{g:maluj(new T.CylinderGeometry(r,r*1.05,h*.82,6),(a,y)=>kolKrysz((y+h*.41)/h*.85,s)),m:mtx(0,h*.41,0)},
+  {g:maluj(new T.ConeGeometry(r,h*.18,6),(a,y)=>kolKrysz(.9+y,s)),m:mtx(0,h*.91,0)}];
+ const o=new T.Matrix4().compose(new T.Vector3(x,0,z),new T.Quaternion().setFromEuler(new T.Euler(rx,0,rz)),new T.Vector3(1,1,1));
+ return l.map(q=>({g:q.g,m:o.clone().multiply(q.m)}));
+}
+const kryszGeo=[0,1].map(s=>zlacz([
+ ...slupekKrysz(0,0,1,.42,0,0,s),
+ ...slupekKrysz(.45,.15,.62,.28,.1,-.38,s),
+ ...slupekKrysz(-.42,-.1,.7,.3,-.08,.34,1-s),
+ ...slupekKrysz(.05,-.45,.48,.24,-.4,.05,s),
+ ...slupekKrysz(-.1,.45,.4,.22,.38,-.1,1-s)
+]));
+/* purchawka: pękata kula z brodawkami i otworkiem na czubku */
+const purchGeo=zlacz([
+ {g:maluj(wzburz(new T.IcosahedronGeometry(1,2),.06,21),(x,y,z)=>C('#efe2c6').lerp(C('#c9a77c'),clamp(.5-y*.6,0,1)).multiplyScalar(.92+hash(x,y,z)*.12)),m:mtx(0,0,0,0,0,0,1,.82,1)},
+ ...Array.from({length:22},(_,i)=>{const th=Math.acos(1-2*((i+.5)/22)*.75),fi=i*2.4;
+  return {g:maluj(new T.IcosahedronGeometry(1,0),()=>C('#b89466')),m:mtx(Math.sin(th)*Math.cos(fi)*.98,Math.cos(th)*.8,Math.sin(th)*Math.sin(fi)*.98,0,fi,0,.07,.05,.07)};}),
+ {g:maluj(new T.CylinderGeometry(.16,.24,.14,7),()=>C('#8a6a48')),m:mtx(0,.8,0)}
+]);
+const zarodnikTex=miekkaTekstura('rgba(205,170,240,.9)');
+/* latarnia: świecący grzyb na lianie, zwisa z góry i kołysze się */
+const lianaGeo=maluj(new T.CylinderGeometry(.13,.13,1,5),(x,y,z)=>C(hash(x,y*9,z)>.5?'#5e7f30':'#6f5a34'));lianaGeo.translate(0,-.5,0);
+const latKapGeo=zlacz([
+ {g:maluj(new T.SphereGeometry(1.35,14,6,0,Math.PI*2,0,Math.PI/2),(x,y)=>C('#6a3f9a').multiplyScalar(.75+y*.35)),m:mtx(0,-.75,0,0,0,0,1,.7,1)},
+ ...[0,1,2,3,4,5].map(i=>({g:maluj(new T.IcosahedronGeometry(1,0),()=>C('#f3e6ff')),m:mtx(Math.cos(i*1.05)*.85,-.2,Math.sin(i*1.05)*.85,0,0,0,.13,.08,.13)})),
+ ...[0,1,2].map(i=>({g:maluj(new T.IcosahedronGeometry(1,1),()=>C(LISC[i])),m:mtx(Math.cos(i*2.1)*.35,.15,Math.sin(i*2.1)*.35,0,i*2.1,.5,.42,.12,.22)}))
+]);
+const latSwMat=new T.MeshBasicMaterial({color:'#ffe9a6'});
+const latSwGeo=new T.IcosahedronGeometry(.85,1);
+const latHaloMat=new T.SpriteMaterial({map:miekkaTekstura('rgba(255,224,150,.75)'),transparent:true,depthWrite:false});
+/* domek-grzybek (dekoracja na dnie doliny) */
+const domekGeo=zlacz([
+ {g:maluj(new T.CylinderGeometry(1.15,1.4,2.5,9),(x,y,z)=>C('#efe1c3').multiplyScalar(.9+hash(x,y,z)*.12)),m:mtx(0,1.25,0)},
+ {g:maluj(new T.BoxGeometry(.75,1.25,.2),()=>C('#7a4a2c')),m:mtx(0,.63,1.3)},
+ {g:maluj(new T.CircleGeometry(.3,8),()=>C('#ffd56a')),m:mtx(.62,1.7,1.16,0,.45,0)},
+ {g:maluj(new T.CircleGeometry(.3,8),()=>C('#ffd56a')),m:mtx(-.62,1.7,1.16,0,-.45,0)},
+ {g:maluj(new T.SphereGeometry(2.1,14,6,0,Math.PI*2,0,Math.PI/2),(x,y)=>C('#c2456a').multiplyScalar(.8+y*.25)),m:mtx(0,2.35,0,0,0,0,1,.78,1)},
+ ...[0,1,2,3,4,5,6].map(i=>{const th=.5+(i%3)*.32,fi=i*.9;return {g:maluj(new T.IcosahedronGeometry(1,0),()=>C('#fff5e4')),m:mtx(Math.sin(th)*Math.cos(fi)*2.05,2.35+Math.cos(th)*1.62,Math.sin(th)*Math.sin(fi)*2.05,0,fi,0,.28,.12,.28)};}),
+ {g:maluj(new T.CylinderGeometry(.2,.24,1,6),()=>C('#9a6a42')),m:mtx(.9,3.6,-.4)}
+]);
+/* pnącze z liśćmi zwisające ze skały (dekoracja ścian, długość 16) */
+const pnaczeGeo=zlacz([
+ ...Array.from({length:8},(_,i)=>({g:maluj(new T.CylinderGeometry(.09,.09,2.1,4),()=>C('#5a6e2c')),m:mtx(Math.sin(i*1.3)*.35,-i*2-1,0,0,0,Math.cos(i*1.3)*.25)})),
+ ...Array.from({length:14},(_,i)=>({g:maluj(new T.IcosahedronGeometry(1,0),()=>C(LISC[i%4])),m:mtx(Math.sin(i*.9)*.45+(i%2?.35:-.35),-i*1.1-.6,.1,0,i,i%2?.7:-.7,.5,.18,.32)}))
+]);
+
 /* ---------- kot (wg zdjęć: kremowo-rudy maine coon, białe łapki i gors, ryś na uszach) ---------- */
 const RUDY=C('#e2a66a'),CIEMNY=C('#c4814b'),KREM=C('#f3d4a4'),BIALY=C('#fbf4ea');
 function zrobKota(){
@@ -384,13 +434,16 @@ const kot=zrobKota();kot.g.scale.setScalar(1.25);scene.add(kot.g);
 const SEG_L=32,SEG_N=12,segs=[];
 function nowySeg(z){
  const g=new T.Group();g.position.z=z;scene.add(g);
- const s={skaly:[],mech:[],korony:[],trawa:[],grzybki:[],kamienie:[]};
+ const s={skaly:[],mech:[],korony:[],trawa:[],grzybki:[],kamienie:[],domki:[],kryszt:[],pnacza:[]};
  for(let i=0;i<6;i++){const m=new T.Mesh(skaly[0],mVC);g.add(m);s.skaly.push(m);}
  for(let i=0;i<4;i++){const m=new T.Mesh(mechGeo,mVC);g.add(m);s.mech.push(m);}
  for(let i=0;i<4;i++){const m=new T.Mesh(koronaGeo[0],mVC);g.add(m);s.korony.push(m);}
  for(let i=0;i<8;i++){const m=new T.Mesh(trawaGeo[0],mVC);g.add(m);s.trawa.push(m);}
  for(let i=0;i<3;i++){const m=new T.Mesh(grzybekGeo[0],mVC);g.add(m);s.grzybki.push(m);}
  for(let i=0;i<3;i++){const m=new T.Mesh(skaly[0],mVC);g.add(m);s.kamienie.push(m);}
+ {const m=new T.Mesh(domekGeo,mVC);g.add(m);s.domki.push(m);}
+ for(let i=0;i<2;i++){const m=new T.Mesh(kryszGeo[i],mKrysz);g.add(m);s.kryszt.push(m);}
+ for(let i=0;i<2;i++){const m=new T.Mesh(pnaczeGeo,mVC);g.add(m);s.pnacza.push(m);}
  g.userData=s;rozloz(g);segs.push(g);
 }
 function rozloz(g){
@@ -404,10 +457,13 @@ function rozloz(g){
    mm.visible=Math.random()<.75;mm.scale.set(sx*.75,rand(1.2,2.4),sz*.6);mm.position.set(m.position.x-strona*rand(0,2),top,m.position.z);mm.rotation.y=rand(0,6);
    const k=s.korony[i];k.visible=Math.random()<.5;k.geometry=pick(koronaGeo);const r=rand(3.5,6);
    k.scale.set(r,r*.7,r);k.position.set(m.position.x-strona*rand(1,4),top+r*.5,m.position.z+rand(-4,4));
+   if(i<2){const p=s.pnacza[i];p.visible=Math.random()<.65;const L=rand(.7,1.15);p.scale.set(1.7,L,1.7);p.position.set(strona*rand(24.5,25.5),Math.min(top-1,16*L+4),m.position.z+rand(-2,2));p.rotation.y=rand(0,6);}
   }
  });
  s.trawa.forEach(m=>{m.geometry=pick(trawaGeo);const k=rand(.8,1.7);m.scale.set(k,k,k);m.position.set(rand(-27,27),0,rand(-SEG_L/2,SEG_L/2));m.rotation.y=rand(0,6);});
  s.grzybki.forEach(m=>{m.visible=Math.random()<.7;m.geometry=pick(grzybekGeo);const k=rand(.9,2.2);m.scale.set(k,k,k);m.position.set(rand(-20,20),0,rand(-SEG_L/2,SEG_L/2));});
+ s.domki.forEach(m=>{m.visible=Math.random()<.45;const k=rand(1.5,1.9);m.scale.set(k,k,k);m.position.set((Math.random()<.5?-1:1)*rand(23.5,26),0,rand(-SEG_L/2,SEG_L/2));m.rotation.y=-m.position.x*.03;});
+ s.kryszt.forEach(m=>{m.visible=Math.random()<.6;const h=rand(2.5,5.5);m.scale.set(h*.45,h,h*.45);m.position.set((Math.random()<.5?-1:1)*rand(21,25),0,rand(-SEG_L/2,SEG_L/2));m.rotation.y=rand(0,6);});
  s.kamienie.forEach(m=>{m.geometry=pick(skaly);m.scale.set(rand(.5,1.4),rand(.4,1),rand(.5,1.4));m.position.set(rand(-20,20),.2,rand(-SEG_L/2,SEG_L/2));m.rotation.y=rand(0,6);});
 }
 for(let i=0;i<SEG_N;i++)nowySeg(SEG_L-i*SEG_L);
@@ -569,13 +625,51 @@ function nietoperze(yUnik){
   r.c.x=x;r.c.y=y;r.c.z=r.b.position.z;const m=Math.sin(t*16+r.f);r.l.rotation.z=m*.7;r.pr.rotation.z=-m*.7;
  }}};
 }
+/* kolumna kryształów */
+function krysztaly(x){
+ const g=new T.Group(),H=rand(12,34),r=rand(2.6,3.6);
+ g.add(mesh(pick(kryszGeo),mKrysz,x,0,0,r*1.3,H,r*1.3,rand(0,6)));
+ g.add(mesh(pick(skaly),mVC,x,.3,0,r*1.3,1.2,r*1.3,rand(0,6)));
+ return {g,kol:[{t:'c',x,z:0,r:r,y0:0,y1:H*.6},{t:'c',x,z:0,r:r*.58,y0:0,y1:H*.97}]};
+}
+/* kępa purchawek: oddychają i co chwilę wypuszczają chmurkę zarodników (sama chmurka nie szkodzi) */
+function purchawki(x){
+ const g=new T.Group(),R=rand(2.6,3.8),kol=[],kule=[];
+ const dodajP=(px,pz,r)=>{const m=mesh(purchGeo,mVC,px,r*.8,pz,r,r,r,rand(0,6));g.add(m);const c={t:'e',x:px,y:r*.8,z:pz,rx:r*.95,ry:r*.8,rz:r*.95};kol.push(c);kule.push({m,c,r});};
+ dodajP(x,0,R);
+ for(const s of[-1,1])if(Math.random()<.7){const r=R*rand(.4,.55);dodajP(x+s*(R+r*.6),rand(-1,1),r);}
+ const mat=new T.SpriteMaterial({map:zarodnikTex,transparent:true,depthWrite:false,opacity:0});
+ const chm=[0,1,2,3].map(()=>{const sp=new T.Sprite(mat);g.add(sp);return sp;});
+ let t=rand(0,2.5);
+ return {g,kol,upd(dt){t+=dt;const f=(t%2.6)/2.6,odd=1+Math.sin(t*2.2)*.05*(f<.7?1:0)-(f>.7&&f<.78?.12:0);
+  for(const k of kule){k.m.scale.set(k.r*odd,k.r*odd,k.r*odd);k.c.rx=k.r*.95*odd;k.c.ry=k.r*.8*odd;k.c.rz=k.c.rx;}
+  if(f>.7){const q=(f-.7)/.3;mat.opacity=.8*(1-q);chm.forEach((sp,i)=>{sp.position.set(x+Math.sin(i*1.7)*q*R*.9,R*1.5+q*R*2.2+i*.4,Math.cos(i*1.7)*q*R*.6);sp.scale.setScalar(R*(.8+q*1.6));});}
+  else mat.opacity=0;
+ }};
+}
+/* latarnia na lianie: wisi z góry nad przelotem i kołysze się na boki */
+function latarnia(x,yUnik){
+ const yL=rand(Math.max(yUnik+6,9),YMAX+3);if(yUnik+6>YMAX+3)return null;
+ const g=new T.Group(),P=62,L=P-yL,a=rand(4,7),A=Math.asin(Math.min(.9,a/L)),fi=rand(0,6),w=rand(1.3,1.9);
+ const wah=new T.Group();wah.position.set(x,P,0);g.add(wah);
+ wah.add(mesh(lianaGeo,mVC,0,0,0,1,L,1));
+ const lat=new T.Group();lat.position.y=-L;lat.scale.setScalar(1.2);wah.add(lat);
+ lat.add(new T.Mesh(latKapGeo,mVC));const sw=new T.Mesh(latSwGeo,latSwMat);sw.position.y=-1.25;lat.add(sw);
+ const halo=new T.Sprite(latHaloMat);halo.position.y=-1.1;halo.scale.setScalar(5.5);lat.add(halo);
+ const kl={t:'e',x,y:yL-1,z:0,rx:1.75,ry:1.6,rz:1.75},kv=[.55,.7,.82,.92].map(()=>({t:'e',x,y:0,z:0,rx:.5,ry:1.2,rz:.5}));
+ let t=0;const ustaw=()=>{const th=A*Math.sin(t*w+fi);wah.rotation.z=th;const sx=Math.sin(th),cy=Math.cos(th);
+  kl.x=x+sx*(L+1.5);kl.y=P-cy*(L+1.5);kv.forEach((c,i)=>{const f=[.55,.7,.82,.92][i];c.x=x+sx*L*f;c.y=P-cy*L*f;});};
+ ustaw();
+ return {g,kol:[kl,...kv],upd(dt){t+=dt;ustaw();}};
+}
 function nowaPrzeszkoda(x,yUnik){
  const r=Math.random();
  if(czasGry>20&&r<.08)return wodospad(x);
  if(czasGry>12&&r<.15)return kamien(x);
  if(czasGry>25&&r<.22)return nietoperze(yUnik);
  const t=Math.random();
- return t<.4?grzyb(x):t<.6?slup(x):t<.8?drzewo(x):wyspa(x,rand(YMIN+2,YMAX-1));
+ if(czasGry>15&&t>.9){const l=latarnia(x,yUnik);if(l)return l;}
+ return t<.3?grzyb(x):t<.44?slup(x):t<.58?drzewo(x):t<.7?wyspa(x,rand(YMIN+2,YMAX-1)):t<.82?krysztaly(x):t<.92?purchawki(x):grzyb(x);
 }
 
 /* ---------- bonusy ---------- */
