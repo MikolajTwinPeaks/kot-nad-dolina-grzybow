@@ -521,12 +521,15 @@ function most(yb){
  const g=new T.Group();g.add(mesh(mostGeo,mVC,0,yb,0,1,1,1));
  return {g,kol:[{t:'b',x0:-50,x1:50,y0:yb-SAG-.35,y1:yb+1.45,z0:-1.6,z1:1.6}]};
 }
-function brama(xl,xr,yt){
+function brama(xl,xr,yb,yt){
  const g=new T.Group(),kol=[];
  const klocek=(x,y)=>g.add(mesh(pick(skaly),mVC,x,y,rand(-.4,.4),rand(5.2,6.2),rand(6.6,7.6),3.6,rand(0,6)));
  for(let x=xl-4.6;x>-56;x-=8)for(let y=6;y<56;y+=12)klocek(x,y);
  for(let x=xr+4.6;x<56;x+=8)for(let y=6;y<56;y+=12)klocek(x,y);
  for(let x=xl+3;x<xr-1;x+=6)for(let y=yt+5.6;y<56;y+=12)klocek(x,y);
+ if(yb>0){for(let x=xl+3;x<xr-1;x+=6)for(let y=yb-5.6;y>-8;y-=12)klocek(x,y);
+  for(let i=0;i<2;i++)g.add(mesh(pick(grzybekGeo),mVC,rand(xl+1.5,xr-1.5),yb-1.6,rand(-1,1),2,2,2));
+  kol.push({t:'b',x0:xl-1,x1:xr+1,y0:-10,y1:yb-.6,z0:-2.6,z1:2.6});}
  for(const k of g.children)if(k.position.y>40&&Math.random()<.5)g.add(mesh(pick(koronaGeo),mVC,k.position.x,k.position.y+6,0,4,3,4));
  kol.push({t:'b',x0:-60,x1:xl-.6,y0:0,y1:70,z0:-2.6,z1:2.6},{t:'b',x0:xr+.6,x1:60,y0:0,y1:70,z0:-2.6,z1:2.6},{t:'b',x0:xl-1,x1:xr+1,y0:yt+.6,y1:70,z0:-2.6,z1:2.6});
  return {g,kol};
@@ -546,9 +549,10 @@ function rzad(z){
  gx=clamp(gx+rand(-1,1)*(8+6*D),-XM+3,XM-3);gy=clamp(gy+rand(-1,1)*(5+4*D),YMIN+1.5,YMAX-2.5);
  const r=Math.random();
  if(czasGry>18&&r<.1){
-  const w=rand(13,17)-3*D,xl=clamp(gx-w/2,-XM-2,XM+2-w),yt=rand(15,21);
-  gx=xl+w/2;gy=clamp(gy,YMIN+1,yt-3.4);
-  dodaj(brama(xl,xl+w,yt),z);
+  const w=rand(13,17)-3*D,xl=clamp(gx-w/2,-XM-2,XM+2-w),h=rand(10,12.5)-2*D;
+  let yb=rand(-3,YMAX+2-h);if(yb<3)yb=0;const yt=Math.max(yb+h,15);
+  gx=xl+w/2;gy=clamp(gy,yb?yb+3.4:YMIN+1,yt-3.4);
+  dodaj(brama(xl,xl+w,yb,yt),z);
  }else if(r<.22){
   const yb=gy>12?clamp(gy-rand(4.5,7),5,gy-4.5):clamp(gy+rand(4.6,7),gy+4.6,23);
   dodaj(most(yb),z);
