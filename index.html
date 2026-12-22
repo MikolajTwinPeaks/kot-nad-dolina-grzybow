@@ -543,17 +543,24 @@ function wolne(o,gx,gy,R){return !o.kol.some(c=>trafia(c,0,gx,gy,c.z||0,R));}
 let gx=0,gy=10,pgx=0,pgy=10,zOst=0,czasGry=0;
 const odstep=()=>40-18*Math.min(1,czasGry/100);
 function dodaj(o,z){o.g.position.z=z;scene.add(o.g);przeszkody.push(o);}
+/* ile kot zdąży przelecieć w czasie t, sterując klawiszami (rozpęd v0 -> v0+dv w .45 s), minus chwila na reakcję */
+function zasieg(t,v0,dv){t=Math.max(0,t-.1);return t<.45?v0*t+dv*t*t/.9:(v0+dv/2)*.45+(v0+dv)*(t-.45);}
+let ciasnyRzad=false;
 function rzad(z){
- const D=Math.min(1,czasGry/100),G=odstep();
+ const D=Math.min(1,czasGry/100),G=odstep(),tR=G/Math.max(predk,24);
+ const mx=Math.max(2,.75*zasieg(tR,8,14)),my=Math.max(1.5,.75*zasieg(tR,7,11));
  pgx=gx;pgy=gy;
- gx=clamp(gx+rand(-1,1)*(8+6*D),-XM+3,XM-3);gy=clamp(gy+rand(-1,1)*(5+4*D),YMIN+1.5,YMAX-2.5);
- const r=Math.random();
- if(czasGry>18&&r<.1){
+ gx=clamp(gx+clamp(rand(-1,1)*(8+6*D),-mx,mx),-XM+3,XM-3);gy=clamp(gy+clamp(rand(-1,1)*(5+4*D),-my,my),YMIN+1.5,YMAX-2.5);
+ const r=Math.random(),byl=ciasnyRzad;ciasnyRzad=false;
+ if(!byl&&czasGry>18&&r<.1){
+  ciasnyRzad=true;
   const w=rand(13,17)-3*D,xl=clamp(gx-w/2,-XM-2,XM+2-w),h=rand(10,12.5)-2*D;
-  let yb=rand(-3,YMAX+2-h);if(yb<3)yb=0;const yt=Math.max(yb+h,15);
+  const lo=Math.max(-3,pgy-my-h+3.4),hi=Math.min(YMAX+2-h,pgy+my-3.4);
+  let yb=hi>lo?rand(lo,hi):Math.min(-3,hi);if(yb<3)yb=0;const yt=Math.max(yb+h,15);
   gx=xl+w/2;gy=clamp(gy,yb?yb+3.4:YMIN+1,yt-3.4);
   dodaj(brama(xl,xl+w,yb,yt),z);
- }else if(r<.22){
+ }else if(!byl&&r<.22){
+  ciasnyRzad=true;
   const yb=gy>12?clamp(gy-rand(4.5,7),5,gy-4.5):clamp(gy+rand(4.6,7),gy+4.6,23);
   dodaj(most(yb),z);
  }else{
